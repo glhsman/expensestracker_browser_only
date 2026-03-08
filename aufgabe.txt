@@ -1,0 +1,3 @@
+Nutze Dummy Daten zum Testen.
+
+Baue eine Export/Import Funktion für cvs ein, damit man nach einem Cache leeren die Daten wieder herstellen kann.

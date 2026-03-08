@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendWise - Budget Tracker</title>
+    <link rel="stylesheet" href="/src/index.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script type="module" src="/src/main.js" defer></script>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                    </svg>
+                </div>
+                <h2>SpendWise</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                        <rect width="7" height="5" x="14" y="3" rx="1" />
+                        <rect width="7" height="9" x="14" y="12" rx="1" />
+                        <rect width="7" height="5" x="3" y="16" rx="1" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" x2="21" y1="6" y2="6" />
+                        <line x1="8" x2="21" y1="12" y2="12" />
+                        <line x1="8" x2="21" y1="18" y2="18" />
+                        <line x1="3" x2="3.01" y1="6" y2="6" />
+                        <line x1="3" x2="3.01" y1="12" y2="12" />
+                        <line x1="3" x2="3.01" y1="18" y2="18" />
+                    </svg>
+                    Transaktionen
+                </a>
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                        <path d="M12 18V6" />
+                    </svg>
+                    Budget
+                </a>
+                <a href="#" id="btn-add-transaction-sidebar" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v8" />
+                        <path d="M8 12h8" />
+                    </svg>
+                    Hinzufügen
+                </a>
+                <a href="#" id="btn-export-pdf" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                    Bericht
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>© 2026 SpendWise<br>Premium Tracker</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>Übersicht</h1>
+                    <p>Willkommen zurück bei SpendWise.</p>
+                </div>
+                <div class="header-right">
+                    <div class="header-stat-item">
+                        <span class="stat-label">EINNAHMEN</span>
+                        <span id="stat-income" class="stat-value income-text">+0,00 €</span>
+                    </div>
+                    <div class="header-stat-item">
+                        <span class="stat-label">AUSGABEN</span>
+                        <span id="stat-expenses" class="stat-value expense-text">-0,00 €</span>
+                    </div>
+                    <div class="header-stat-item">
+                        <span class="stat-label">SALDO</span>
+                        <span id="stat-balance" class="stat-value lila-text">0,00 €</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Grid Layout -->
+            <div class="dashboard-grid">
+                <!-- Budget Progress -->
+                <div class="glass-card budget-card full-width">
+                    <div class="card-header">
+                        <h3>Monatliches Budget <span id="progress-percentage">0%</span></h3>
+                        <div class="budget-info">
+                            <span id="spent-amount">0,00 €</span> <span class="muted">von</span> <span
+                                id="limit-amount">2.200,00 €</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Donut Chart -->
+                <div class="glass-card chart-card">
+                    <h2>Ausgaben & Budget Fokus</h2>
+                    <div class="chart-content">
+                        <div class="chart-container">
+                            <canvas id="categoryCharts"></canvas>
+                        </div>
+                        <div id="category-legend" class="custom-legend">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="glass-card chart-card">
+                    <h2>Monatlicher Vergleich</h2>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Transactions -->
+                <div class="glass-card transaction-card full-width">
+                    <div class="card-header">
+                        <h2>Letzte Transaktionen</h2>
+                        <a href="#" class="view-all">Alle ansehen <svg xmlns="http://www.w3.org/2000/svg" width="16"
+                                height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 7h10v10" />
+                                <path d="M7 17 17 7" />
+                            </svg></a>
+                    </div>
+                    <div id="transaction-feed" class="transaction-list">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for adding Transaction -->
+    <div id="modal-backdrop" class="modal-backdrop" style="display: none;">
+        <div class="glass-card modal-content">
+            <h2 id="modal-title">Neue Transaktion</h2>
+            <form id="transaction-form" class="modal-form">
+                <div class="type-toggle">
+                    <button type="button" id="type-income" class="toggle-btn">Einnahme</button>
+                    <button type="button" id="type-expense" class="toggle-btn active">Ausgabe</button>
+                </div>
+                <input type="hidden" id="field-type" value="expense">
+
+                <div class="form-group">
+                    <label>TITEL</label>
+                    <input type="text" id="field-title" class="input-field" placeholder="z.B. Gehalt, Miete..."
+                        required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>BETRAG (€)</label>
+                        <input type="number" step="0.01" id="field-amount" class="input-field" placeholder="0,00"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>KATEGORIE</label>
+                        <select id="field-category" class="input-field">
+                            <option value="Essen">Essen</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Unterhaltung">Unterhaltung</option>
+                            <option value="Miete">Miete</option>
+                            <option value="Gehalt">Gehalt</option>
+                            <option value="Sonstiges">Sonstiges</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>DATUM</label>
+                    <input type="date" id="field-date" class="input-field" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="btn-cancel" class="btn-secondary">Abbrechen</button>
+                    <button type="submit" class="btn-primary">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

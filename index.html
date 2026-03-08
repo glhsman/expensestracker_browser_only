@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise Budget Tracker</title>
+    <link rel="stylesheet" href="src/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <h2>SpendWise</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" id="nav-transactions">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                    </svg>
+                    Transaktionen
+                </a>
+                <a href="#" class="nav-item" id="nav-budget">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6l4 2" />
+                    </svg>
+                    Budget
+                </a>
+                <a href="#" class="nav-item" id="add-transaction">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v8M8 12h8" />
+                    </svg>
+                    Hinzufügen
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>&copy; 2026 SpendWise<br>Premium Tracker</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="section-dashboard" class="content-section active">
+                <header class="main-header">
+                    <div class="header-left">
+                        <h1>Übersicht</h1>
+                        <p>Willkommen zurück bei SpendWise.</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-stat-item">
+                            <span class="stat-label">EINNAHMEN</span>
+                            <span id="total-income" class="stat-value income-text">+0,00 €</span>
+                        </div>
+                        <div class="header-stat-item">
+                            <span class="stat-label">AUSGABEN</span>
+                            <span id="total-expenses" class="stat-value expense-text">-0,00 €</span>
+                        </div>
+                        <div class="header-stat-item">
+                            <span class="stat-label">SALDO</span>
+                            <span id="total-balance" class="stat-value lila-text">0,00 €</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Budget Card -->
+                    <div class="glass-card full-width budget-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span class="muted" style="font-weight: 600;">Monatliches Budget <span
+                                    id="budget-percentage" class="lila-text">0%</span></span>
+                            <span class="budget-info"><span id="spent-amount-label">0,00 €</span> <span
+                                    class="muted">von 2.200,00 €</span></span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="progress-bar" class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="glass-card chart-card">
+                        <div class="card-header">
+                            <h3>Ausgaben & Budget Fokus</h3>
+                        </div>
+                        <div class="chart-content">
+                            <div class="chart-container">
+                                <canvas id="donutChart"></canvas>
+                            </div>
+                            <div id="category-legend" class="custom-legend">
+                                <!-- Legend will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chart-card">
+                        <div class="card-header">
+                            <h3>Monatlicher Vergleich</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="glass-card full-width transaction-list-card">
+                        <div class="card-header">
+                            <h3>Letzte Transaktionen</h3>
+                            <a href="#" id="link-all-transactions" class="view-all">Alle ansehen <svg width="14"
+                                    height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg></a>
+                        </div>
+                        <div id="transactions-list-dashboard" class="transaction-list">
+                            <!-- Transactions will be injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button id="export-pdf-dashboard" class="btn-secondary" style="width: auto; padding: 10px 20px;">PDF
+                        Bericht</button>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="section-transactions" class="content-section">
+                <header class="main-header">
+                    <div class="header-left">
+                        <h1>Transaktionen</h1>
+                        <p>Alle deine Einnahmen und Ausgaben im Überblick.</p>
+                    </div>
+                </header>
+                <div class="glass-card full-width">
+                    <div id="transactions-list-full" class="transaction-list">
+                        <!-- Full transaction list here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Budget Section -->
+            <section id="section-budget" class="content-section">
+                <header class="main-header">
+                    <div class="header-left">
+                        <h1>Budget Planung</h1>
+                        <p>Verwalte deine monatlichen Limits.</p>
+                    </div>
+                </header>
+                <div class="glass-card">
+                    <p class="muted">Budget-Verwaltung wird in Kürze verfügbar sein.</p>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Modal for adding transactions (Hidden by default) -->
+    <div id="modal-container" class="modal-backdrop" style="display: none;">
+        <div class="glass-card modal-content">
+            <h3>Neue Transaktion</h3>
+            <form id="transaction-form" class="modal-form">
+                <div class="type-toggle">
+                    <button type="button" class="toggle-btn active" data-type="expense">Ausgabe</button>
+                    <button type="button" class="toggle-btn" data-type="income">Einnahme</button>
+                </div>
+                <div class="form-group">
+                    <label>TITEL</label>
+                    <input type="text" id="form-title" class="input-field" placeholder="z.B. Miete, Supermarkt..."
+                        required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>BETRAG (€)</label>
+                        <input type="number" id="form-amount" step="0.01" class="input-field" placeholder="0.00"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>KATEGORIE</label>
+                        <select id="form-category" class="input-field">
+                            <option value="Essen">Essen</option>
+                            <option value="Wohnen">Wohnen</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Unterhaltung">Unterhaltung</option>
+                            <option value="Andere">Andere</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="close-modal" class="btn-secondary">Abbrechen</button>
+                    <button type="submit" class="btn-primary">Hinzufügen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="src/app.js" type="module"></script>
+</body>
+
+</html>
